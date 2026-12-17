@@ -21,6 +21,38 @@ flowchart LR
     Train -. exported model .-> App
 ```
 
+The target architecture will look as follows:
+```mermaid
+flowchart TB
+    subgraph Host[Development PC]
+        CSV[Recorded gesture data] --> Train[Training with scikit-learn] --> Export[C model export with emlearn]
+    end
+
+    subgraph Target[Raspberry Pi Zero W]
+        subgraph User[User space application]
+            Sample[Sampling thread] --> Buffer[Sample buffer]
+            Buffer --> Features[Windowing and features]
+            Features --> Model[Gesture classifier]
+            Model --> LED[LED control with libgpiod]
+            Buffer --> Record[Recording mode]
+        end
+        subgraph Kernel[Linux kernel]
+            IIO[inv_mpu6050 IIO driver]
+            I2C[I2C driver]
+            GPIO[GPIO driver]
+        end
+        IIO -->|/dev/iio:device| Sample
+        I2C --> IIO
+        LED --> GPIO
+    end
+
+    Sensor[MPU6050] -->|I2C data| I2C
+    Sensor -->|INT| IIO
+    GPIO --> LEDs[LEDs]
+    Record -->|CSV via SSH| CSV
+    Export -.->|compiled into application| Model
+```
+
 # Target Build System
 
 Buildroot will be used to build a embedded Linux system for the Raspberry Pi Zero W.
