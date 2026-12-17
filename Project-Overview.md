@@ -77,4 +77,4 @@ Just one project member (me).
 
 # Schedule Page
 
-TBD: Add a link to the shared schedule wiki page.
+[Schedule](https://github.com/users/TimBLukas/projects/3)
